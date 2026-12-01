@@ -1,0 +1,569 @@
+{
+  "formulas": {
+    "project_name": "\"agent-skills\"",
+    "item_type": "if(file.path == \"agent-skills/obsidian_management/agent-skills.md\", \"项目\", file.folder.replace(\"agent-skills/obsidian_management/\", \"\"))",
+    "file_time": "(file.mtime - file.ctime).days.round(2)",
+    "task_time": "if(obpm_start_time && obpm_end_time, (date(obpm_end_time) - date(obpm_start_time)).days.round(2), \"\")",
+    "backlinks_count": "file.backlinks.length",
+    "links_count": "file.links.length",
+    "this_week_start": "today() - duration((number(today().format(\"E\")) - 1).toString() + \"d\")",
+    "next_week_start": "today() + duration((8 - number(today().format(\"E\"))).toString() + \"d\")",
+    "last_week_start": "today() - duration((number(today().format(\"E\")) + 6).toString() + \"d\")",
+    "this_week_change_type": "if(file.ctime >= formula.this_week_start && file.ctime < formula.next_week_start, \"创建\", if(file.mtime >= formula.this_week_start && file.mtime < formula.next_week_start, \"更新\", \"\"))",
+    "last_week_change_type": "if(file.ctime >= formula.last_week_start && file.ctime < formula.this_week_start, \"创建\", if(file.mtime >= formula.last_week_start && file.mtime < formula.this_week_start, \"更新\", \"\"))"
+  },
+  "properties": {
+    "file.name": {
+      "displayName": "项目"
+    },
+    "formula.project_name": {
+      "displayName": "项目分组"
+    },
+    "formula.item_type": {
+      "displayName": "类型"
+    },
+    "formula.this_week_change_type": {
+      "displayName": "变更类型"
+    },
+    "formula.last_week_change_type": {
+      "displayName": "变更类型"
+    },
+    "formula.file_time": {
+      "displayName": "耗时(天)"
+    },
+    "formula.task_time": {
+      "displayName": "任务耗时(天)"
+    },
+    "formula.backlinks_count": {
+      "displayName": "反链数"
+    },
+    "formula.links_count": {
+      "displayName": "正链数"
+    },
+    "file.ctime": {
+      "displayName": "创建时间"
+    },
+    "file.folder": {
+      "displayName": "文件夹"
+    },
+    "file.path": {
+      "displayName": "路径"
+    },
+    "file.mtime": {
+      "displayName": "修改时间"
+    },
+    "file.backlinks": {
+      "displayName": "反链"
+    },
+    "file.links": {
+      "displayName": "正链"
+    },
+    "note.obpm_archive": {
+      "displayName": "A"
+    },
+    "note.obpm_merge": {
+      "displayName": "M"
+    },
+    "note.project_key": {
+      "displayName": "项目路径"
+    }
+  },
+  "summaries": {
+    "耗时最长": "values.filter(!value.isEmpty()).max().round(2)",
+    "参与成员": "values.filter(value && !value.isEmpty()).flat().map(if(value.toString().contains(\"|\"), value.toString().split(\"|\").reverse().slice(0, 1).join(\"\").replace(\"]]\", \"\"), value.toString().replace(\"[[\", \"\").replace(\"]]\", \"\").split(\"/\").reverse().slice(0, 1).join(\"\"))).unique().sort().join(\"、\")"
+  },
+  "views": [
+    {
+      "type": "table",
+      "name": "Inbox",
+      "filters": {
+        "and": [
+          "file.ext == \"md\"",
+          {
+            "or": [
+              "file.inFolder(\"agent-skills/obsidian_management/inbox\")"
+            ]
+          }
+        ]
+      },
+      "groupBy": {
+        "property": "obpm_status",
+        "direction": "ASC"
+      },
+      "order": [
+        "obpm_archive",
+        "file.name",
+        "obpm_merge",
+        "obpm_related",
+        "member",
+        "obpm_status",
+        "obpm_start_time",
+        "obpm_end_time",
+        "formula.task_time",
+        "formula.file_time",
+        "file.ctime",
+        "file.mtime"
+      ],
+      "sort": [
+        {
+          "property": "obpm_merge",
+          "direction": "ASC"
+        },
+        {
+          "property": "obpm_archive",
+          "direction": "ASC"
+        },
+        {
+          "property": "file.ctime",
+          "direction": "DESC"
+        }
+      ],
+      "summaries": {
+        "file.ctime": "Earliest",
+        "file.mtime": "Latest",
+        "formula.file_time": "耗时最长",
+        "member": "参与成员",
+        "obpm_start_time": "Earliest",
+        "obpm_end_time": "Latest",
+        "formula.task_time": "耗时最长",
+        "obpm_title": "Filled",
+        "obpm_status": "参与成员",
+        "obpm_related": "参与成员"
+      },
+      "columnSize": {
+        "note.obpm_archive": 56,
+        "file.name": 213,
+        "note.obpm_merge": 12,
+        "note.obpm_related": 133,
+        "note.member": 98,
+        "note.obpm_start_time": 139,
+        "note.obpm_end_time": 129,
+        "formula.task_time": 97,
+        "formula.file_time": 93,
+        "file.ctime": 175,
+        "file.mtime": 179
+      }
+    },
+    {
+      "type": "table",
+      "name": "任务",
+      "filters": {
+        "and": [
+          "file.ext == \"md\"",
+          {
+            "or": [
+              "file.inFolder(\"agent-skills/obsidian_management\")"
+            ]
+          },
+          "file.path != \"agent-skills/obsidian_management/agent-skills.md\""
+        ]
+      },
+      "groupBy": {
+        "property": "formula.project_name",
+        "direction": "ASC"
+      },
+      "order": [
+        "formula.item_type",
+        "file.name",
+        "obpm_title",
+        "obpm_related",
+        "member",
+        "obpm_status",
+        "obpm_start_time",
+        "obpm_end_time",
+        "formula.task_time",
+        "formula.file_time",
+        "file.ctime",
+        "file.mtime"
+      ],
+      "sort": [
+        {
+          "property": "obpm_end_time",
+          "direction": "ASC"
+        },
+        {
+          "property": "member",
+          "direction": "ASC"
+        },
+        {
+          "property": "formula.item_type",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.name",
+          "direction": "DESC"
+        },
+        {
+          "property": "formula.file_time",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.mtime",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.ctime",
+          "direction": "ASC"
+        }
+      ],
+      "summaries": {
+        "file.name": "Filled",
+        "file.ctime": "Earliest",
+        "file.mtime": "Latest",
+        "formula.file_time": "耗时最长",
+        "member": "参与成员",
+        "obpm_start_time": "Earliest",
+        "obpm_end_time": "Latest",
+        "formula.task_time": "耗时最长"
+      },
+      "columnSize": {
+        "formula.item_type": 54,
+        "file.name": 331,
+        "note.obpm_title": 46,
+        "note.obpm_related": 133,
+        "note.obpm_start_time": 139,
+        "note.obpm_end_time": 129,
+        "formula.task_time": 97,
+        "formula.file_time": 93,
+        "file.ctime": 175,
+        "file.mtime": 179
+      }
+    },
+    {
+      "type": "table",
+      "name": "文档",
+      "filters": {
+        "and": [
+          "file.ext == \"md\"",
+          "file.inFolder(\"agent-skills\")",
+          {
+            "not": [
+              "file.inFolder(\"agent-skills/obsidian_management\")",
+              "file.path.contains(\"/node_modules/\")",
+              "file.path.contains(\"/vendor/\")",
+              "file.path.contains(\"/dist/\")",
+              "file.path.contains(\"/build/\")",
+              "file.path.contains(\"/venv/\")",
+              "file.path.contains(\"/__pycache__/\")",
+              "file.path.contains(\"/target/\")"
+            ]
+          }
+        ]
+      },
+      "groupBy": {
+        "property": "formula.project_name",
+        "direction": "ASC"
+      },
+      "order": [
+        "formula.item_type",
+        "file.name",
+        "obpm_title",
+        "obpm_related",
+        "member",
+        "obpm_status",
+        "obpm_start_time",
+        "obpm_end_time",
+        "formula.task_time",
+        "formula.file_time",
+        "file.ctime",
+        "file.mtime"
+      ],
+      "sort": [
+        {
+          "property": "obpm_end_time",
+          "direction": "ASC"
+        },
+        {
+          "property": "member",
+          "direction": "ASC"
+        },
+        {
+          "property": "formula.item_type",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.name",
+          "direction": "DESC"
+        },
+        {
+          "property": "formula.file_time",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.mtime",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.ctime",
+          "direction": "ASC"
+        }
+      ],
+      "summaries": {
+        "file.name": "Filled",
+        "file.ctime": "Earliest",
+        "file.mtime": "Latest",
+        "formula.file_time": "耗时最长",
+        "member": "参与成员",
+        "obpm_start_time": "Earliest",
+        "obpm_end_time": "Latest",
+        "formula.task_time": "耗时最长"
+      },
+      "columnSize": {
+        "formula.item_type": 54,
+        "file.name": 331,
+        "note.obpm_title": 46,
+        "note.obpm_related": 133,
+        "note.obpm_start_time": 139,
+        "note.obpm_end_time": 129,
+        "formula.task_time": 97,
+        "formula.file_time": 93,
+        "file.ctime": 175,
+        "file.mtime": 179
+      }
+    },
+    {
+      "type": "table",
+      "name": "Doing",
+      "filters": {
+        "and": [
+          "file.ext == \"md\"",
+          {
+            "or": [
+              "file.inFolder(\"agent-skills/obsidian_management\")"
+            ]
+          },
+          "file.path != \"agent-skills/obsidian_management/agent-skills.md\"",
+          "obpm_status.toString().contains(\"doing\")"
+        ]
+      },
+      "groupBy": {
+        "property": "formula.project_name",
+        "direction": "ASC"
+      },
+      "order": [
+        "formula.item_type",
+        "file.name",
+        "obpm_title",
+        "obpm_related",
+        "obpm_status",
+        "member",
+        "obpm_start_time",
+        "obpm_end_time",
+        "formula.task_time",
+        "formula.file_time",
+        "file.ctime",
+        "file.mtime"
+      ],
+      "sort": [
+        {
+          "property": "member",
+          "direction": "ASC"
+        },
+        {
+          "property": "formula.item_type",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.name",
+          "direction": "DESC"
+        },
+        {
+          "property": "formula.file_time",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.mtime",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.ctime",
+          "direction": "ASC"
+        }
+      ],
+      "summaries": {
+        "file.name": "Filled",
+        "file.ctime": "Earliest",
+        "file.mtime": "Latest",
+        "formula.file_time": "耗时最长",
+        "member": "参与成员",
+        "obpm_start_time": "Earliest",
+        "obpm_end_time": "Latest",
+        "formula.task_time": "耗时最长"
+      },
+      "columnSize": {
+        "formula.item_type": 86,
+        "file.name": 215,
+        "note.obpm_title": 151,
+        "note.obpm_start_time": 118,
+        "note.obpm_end_time": 137,
+        "formula.task_time": 97,
+        "formula.file_time": 85,
+        "file.ctime": 175,
+        "file.mtime": 179
+      }
+    },
+    {
+      "type": "table",
+      "name": "本周",
+      "filters": {
+        "and": [
+          "file.ext == \"md\"",
+          {
+            "or": [
+              "file.inFolder(\"agent-skills/obsidian_management\")"
+            ]
+          },
+          "file.path != \"agent-skills/obsidian_management/agent-skills.md\"",
+          "(file.ctime >= formula.this_week_start && file.ctime < formula.next_week_start) || (file.mtime >= formula.this_week_start && file.mtime < formula.next_week_start)"
+        ]
+      },
+      "groupBy": {
+        "property": "formula.project_name",
+        "direction": "ASC"
+      },
+      "order": [
+        "formula.item_type",
+        "formula.this_week_change_type",
+        "file.name",
+        "obpm_title",
+        "obpm_related",
+        "obpm_status",
+        "member",
+        "obpm_start_time",
+        "obpm_end_time",
+        "formula.task_time",
+        "file.ctime",
+        "file.mtime",
+        "formula.file_time"
+      ],
+      "sort": [
+        {
+          "property": "formula.this_week_change_type",
+          "direction": "DESC"
+        },
+        {
+          "property": "formula.item_type",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.name",
+          "direction": "DESC"
+        },
+        {
+          "property": "formula.file_time",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.mtime",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.ctime",
+          "direction": "ASC"
+        }
+      ],
+      "summaries": {
+        "file.name": "Filled",
+        "file.ctime": "Earliest",
+        "file.mtime": "Latest",
+        "formula.file_time": "耗时最长",
+        "formula.task_time": "耗时最长",
+        "member": "参与成员",
+        "obpm_start_time": "Earliest",
+        "obpm_end_time": "Latest"
+      },
+      "columnSize": {
+        "formula.item_type": 37,
+        "formula.this_week_change_type": 54,
+        "file.name": 215,
+        "note.obpm_title": 55,
+        "note.obpm_related": 131,
+        "note.obpm_start_time": 118,
+        "note.obpm_end_time": 137,
+        "formula.task_time": 97,
+        "file.ctime": 175,
+        "file.mtime": 179,
+        "formula.file_time": 85
+      }
+    },
+    {
+      "type": "table",
+      "name": "上周",
+      "filters": {
+        "and": [
+          "file.ext == \"md\"",
+          {
+            "or": [
+              "file.inFolder(\"agent-skills/obsidian_management\")"
+            ]
+          },
+          "file.path != \"agent-skills/obsidian_management/agent-skills.md\"",
+          "(file.ctime >= formula.last_week_start && file.ctime < formula.this_week_start) || (file.mtime >= formula.last_week_start && file.mtime < formula.this_week_start)"
+        ]
+      },
+      "groupBy": {
+        "property": "formula.project_name",
+        "direction": "ASC"
+      },
+      "order": [
+        "formula.item_type",
+        "formula.last_week_change_type",
+        "file.name",
+        "obpm_title",
+        "obpm_related",
+        "member",
+        "obpm_start_time",
+        "obpm_end_time",
+        "formula.task_time",
+        "file.ctime",
+        "file.mtime",
+        "formula.file_time"
+      ],
+      "sort": [
+        {
+          "property": "formula.item_type",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.name",
+          "direction": "DESC"
+        },
+        {
+          "property": "formula.file_time",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.mtime",
+          "direction": "DESC"
+        },
+        {
+          "property": "file.ctime",
+          "direction": "ASC"
+        }
+      ],
+      "summaries": {
+        "file.name": "Filled",
+        "file.ctime": "Earliest",
+        "file.mtime": "Latest",
+        "formula.file_time": "耗时最长",
+        "formula.task_time": "耗时最长",
+        "member": "参与成员",
+        "obpm_start_time": "Earliest",
+        "obpm_end_time": "Latest"
+      },
+      "columnSize": {
+        "formula.item_type": 37,
+        "formula.last_week_change_type": 45,
+        "file.name": 215,
+        "note.obpm_title": 151,
+        "note.obpm_related": 131,
+        "note.obpm_start_time": 118,
+        "note.obpm_end_time": 137,
+        "formula.task_time": 97,
+        "file.ctime": 175,
+        "file.mtime": 179,
+        "formula.file_time": 85
+      }
+    }
+  ]
+}
